@@ -55,6 +55,10 @@ ordering of withdrawals and that balances are saved. `TimeDepositApiIT` then che
 end to end. Each integration test loads its own fixture from `src/test/resources/fixtures/`, so
 editing the demo seed (`V2`) does not break them.
 
+**Coverage** (JaCoCo, unit + integration tests merged, generated OpenAPI code excluded):
+**98.5 % of lines (131/133) and 100 % of branches (14/14)**. The two uncovered lines are
+`TimeDepositApplication.main`. `mvn verify` writes the report to `target/site/jacoco/index.html`.
+
 ## Design
 
 ```
