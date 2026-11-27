@@ -109,7 +109,7 @@ characterization suite and reviewed as a diff before commit.
 
 - **A wrong expectation in a drafted test.** The compounding case was off by one ulp:
   `1000.83 + 0.83` is `1001.6600000000001` in `double`. Caught by executing it. The test now
-  asserts with a tolerance and documents why.
+  pins that exact value and documents why.
 - **Wrong HTTP method in the first contract draft.** It used `PUT` and called the update
   "idempotent in intent". Every call compounds interest, so that was false. Switched to `POST`
   with `204`. The contract now states that the operation is not idempotent and why.

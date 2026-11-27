@@ -14,7 +14,6 @@ import java.util.Random;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.within;
 
 /**
  * Characterization tests: they pin the behaviour of {@link TimeDepositCalculator#updateBalance(List)}
@@ -128,9 +127,10 @@ class TimeDepositCalculatorCharacterizationTest {
 
             // 1000.00 -> 1000.83 -> 1000.83 + round(1000.83 * 0.01 / 12 = 0.834025) = 1001.66
             // The shared class stores the balance as Double, so repeated additions accumulate
-            // binary noise (the actual value is 1001.6600000000001). That noise is legacy behaviour,
-            // not something to fix here; it disappears when the balance is persisted as NUMERIC(19,2).
-            assertThat(deposit.getBalance()).isCloseTo(1001.66, within(1e-9));
+            // binary noise: the original code yields exactly 1001.6600000000001. That noise is legacy
+            // behaviour and is pinned bit-for-bit like every other value here; it disappears when the
+            // balance is persisted as NUMERIC(19,2).
+            assertThat(deposit.getBalance()).isEqualTo(1001.6600000000001);
         }
     }
 
