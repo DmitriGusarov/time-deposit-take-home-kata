@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Application service: orchestrates the use cases without containing business rules.
- * Interest rules live in {@link TimeDepositCalculator} (and, after the refactoring,
- * in the {@code domain.interest} policies).
+ * Interest rules live in the {@code domain.interest} policies, applied through
+ * {@link TimeDepositCalculator}.
  */
 @Service
 public class TimeDepositService implements GetTimeDepositsQuery, UpdateBalancesUseCase {
