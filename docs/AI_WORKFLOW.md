@@ -68,7 +68,8 @@ characterization suite and reviewed as a diff before commit.
 | Null plan type characterization test | Edge case raised by Claude Code, pinned on my decision | Committed before any production change. |
 | Interest-policy refactoring (`domain/interest`, `TimeDepositCalculator`, `PlanType`) | Claude Code, from my brief | Characterization and equivalence tests unchanged and green. Diff and line endings reviewed before each commit. |
 | Policy, `PlanType` and registry unit tests | Claude Code | Boundaries 45/46 and 365/366, unknown plan types, null, custom policies through the public constructor. |
-| Testcontainers end-to-end test | Drafted by Claude, made to pass by Claude Code | Expected balances follow from the seed data and the characterized values. |
+| Testcontainers end-to-end test | Drafted by Claude, made to pass by Claude Code | Expected balances follow from the test's own fixture and the characterized values. |
+| Adapter tests (`TimeDepositControllerTest`, `TimeDepositPersistenceAdapterIT`), per-test SQL fixtures, JaCoCo coverage | Claude Code | `mvn verify` green; the coverage figure is read from the merged JaCoCo report. |
 | Naming and documentation cleanup | My review of the pushed repository | Behaviour unchanged, tests green. |
 | Commit messages, READMEs, this document | Drafted with Claude, edited by me | Checked against `git log` and the code. |
 
