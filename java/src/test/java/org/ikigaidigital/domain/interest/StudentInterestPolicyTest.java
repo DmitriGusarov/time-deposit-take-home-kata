@@ -13,7 +13,7 @@ class StudentInterestPolicyTest {
     void paysThreePercentPerYearUpToDay365() {
         TimeDeposit deposit = new TimeDeposit(1, "student", 1200.00, 365);
 
-        assertThat(policy.monthlyInterest(deposit)).isEqualTo(1200.00 * 0.03 / 12);
+        assertThat(policy.monthlyInterest(deposit)).isEqualTo(3.0);
     }
 
     @Test

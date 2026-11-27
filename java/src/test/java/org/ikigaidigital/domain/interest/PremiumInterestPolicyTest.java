@@ -23,6 +23,6 @@ class PremiumInterestPolicyTest {
     void paysFivePercentPerYearFromDay46WithoutUpperLimit(int days) {
         TimeDeposit deposit = new TimeDeposit(1, "premium", 1200.00, days);
 
-        assertThat(policy.monthlyInterest(deposit)).isEqualTo(1200.00 * 0.05 / 12);
+        assertThat(policy.monthlyInterest(deposit)).isEqualTo(5.0);
     }
 }

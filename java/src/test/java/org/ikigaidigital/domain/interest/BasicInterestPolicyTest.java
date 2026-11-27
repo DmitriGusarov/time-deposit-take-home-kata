@@ -13,8 +13,8 @@ class BasicInterestPolicyTest {
     @ParameterizedTest(name = "days {0}")
     @ValueSource(ints = {31, 1000})
     void paysOnePercentPerYearRegardlessOfDays(int days) {
-        TimeDeposit deposit = new TimeDeposit(1, "basic", 1000.00, days);
+        TimeDeposit deposit = new TimeDeposit(1, "basic", 1200.00, days);
 
-        assertThat(policy.monthlyInterest(deposit)).isEqualTo(1000.00 * 0.01 / 12);
+        assertThat(policy.monthlyInterest(deposit)).isEqualTo(1.0);
     }
 }
