@@ -26,8 +26,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * regardless of order or reruns, while the container and the Spring context are still shared.
  * A method-level {@code @Sql} replaces both class-level scripts; the empty-table test uses that to
  * skip the fixture. Expected balances are the fixture plus one (or two) characterized accrual
- * periods; responses are ordered by id (repository port contract). JSON format details (content
- * type, 2-decimal balances, empty 204 body) are pinned by {@code TimeDepositControllerTest}.
+ * periods; responses are ordered by id (repository port contract). This test checks the wiring and
+ * the database round trip only: the per-plan rules are pinned by
+ * {@code TimeDepositCalculatorCharacterizationTest}, withdrawal grouping and ordering by
+ * {@code TimeDepositPersistenceAdapterIT}, and JSON format details (content type, 2-decimal
+ * balances, empty 204 body) by {@code TimeDepositControllerTest}.
  * <p>
  * Requires Docker. Runs in the {@code verify} phase (failsafe), not in {@code test}.
  */
@@ -49,37 +52,28 @@ class TimeDepositApiIT {
     void getReturnsAllDepositsWithWithdrawals() throws Exception {
         mockMvc.perform(get("/time-deposits"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(7)))
-                .andExpect(jsonPath("$[*].id", contains(1, 2, 3, 4, 5, 6, 7)))
-                .andExpect(jsonPath("$[*].planType",
-                        contains("basic", "basic", "student", "student", "premium", "premium", "premium")))
-                .andExpect(jsonPath("$[*].days", contains(45, 30, 31, 366, 45, 46, 400)))
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[*].id", contains(1, 2)))
+                .andExpect(jsonPath("$[*].planType", contains("basic", "basic")))
+                .andExpect(jsonPath("$[*].days", contains(45, 30)))
                 .andExpect(jsonPath("$[0].balance").value(1000.00))
                 .andExpect(jsonPath("$[0].withdrawals", hasSize(2)))
                 .andExpect(jsonPath("$[0].withdrawals[0].id").value(1))
                 .andExpect(jsonPath("$[0].withdrawals[0].amount").value(100.00))
                 .andExpect(jsonPath("$[0].withdrawals[0].date").value("2026-09-15"))
                 .andExpect(jsonPath("$[0].withdrawals[1].id").value(2))
-                .andExpect(jsonPath("$[1].withdrawals", hasSize(0)))
-                .andExpect(jsonPath("$[3].withdrawals[*].id", contains(3)))
-                .andExpect(jsonPath("$[6].withdrawals[*].id", contains(4)))
-                .andExpect(jsonPath("$[6].withdrawals[0].amount").value(250.25));
+                .andExpect(jsonPath("$[1].withdrawals", hasSize(0)));
     }
 
     @Test
-    void postUpdatesEveryBalanceAccordingToItsPlan() throws Exception {
+    void postAppliesOneMonthOfInterestAndPersistsIt() throws Exception {
         mockMvc.perform(post("/time-deposits/balances"))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/time-deposits"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].balance").value(1000.83))   // basic, 45d
-                .andExpect(jsonPath("$[1].balance").value(2500.00))   // basic, 30d: no interest yet
-                .andExpect(jsonPath("$[2].balance").value(1203.00))   // student, 31d
-                .andExpect(jsonPath("$[3].balance").value(3000.00))   // student, 366d: stopped
-                .andExpect(jsonPath("$[4].balance").value(10000.00))  // premium, 45d: not started
-                .andExpect(jsonPath("$[5].balance").value(1205.00))   // premium, 46d
-                .andExpect(jsonPath("$[6].balance").value(7531.75));  // premium, 400d
+                .andExpect(jsonPath("$[1].balance").value(2500.00));  // basic, 30d: no interest yet
     }
 
     @Test
