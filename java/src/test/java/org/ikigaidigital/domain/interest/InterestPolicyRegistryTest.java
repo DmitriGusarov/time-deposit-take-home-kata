@@ -47,4 +47,11 @@ class InterestPolicyRegistryTest {
         assertThat(registry.policyFor("basic").monthlyInterest(new TimeDeposit(1, "basic", 1000.00, 31)))
                 .isEqualTo(42.0);
     }
+
+    @Test
+    void knownPlanTypeWithoutRegisteredPolicyEarnsNoInterest() {
+        InterestPolicyRegistry registry = new InterestPolicyRegistry(Map.of(PlanType.BASIC, deposit -> 42.0));
+
+        assertThat(registry.policyFor("student")).isInstanceOf(NoInterestPolicy.class);
+    }
 }
