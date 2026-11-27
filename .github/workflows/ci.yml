@@ -20,3 +20,14 @@ jobs:
           cache: maven
       - name: Build, unit tests and integration tests
         run: mvn -B verify
+      # Kept on failure too: a red Testcontainers run is otherwise undiagnosable,
+      # and the JaCoCo report backs the coverage figure in java/README.md.
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            java/target/surefire-reports
+            java/target/failsafe-reports
+            java/target/site/jacoco
