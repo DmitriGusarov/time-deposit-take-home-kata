@@ -25,8 +25,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * End-to-end test through both REST endpoints against a real PostgreSQL started by Testcontainers.
  * Flyway creates the schema once; before every test the tables are truncated and the V2 seed rows
  * are replayed, so each test starts from the seed regardless of order or reruns, while the
- * container and the Spring context are still shared. Expected balances are the seed plus one
- * (or two) characterized accrual periods; responses are ordered by id (repository port contract).
+ * container and the Spring context are still shared. A method-level {@code @Sql} replaces both
+ * class-level scripts; the empty-table test uses that to skip the seed. Expected balances are the
+ * seed plus one (or two) characterized accrual periods; responses are ordered by id (repository
+ * port contract).
  * <p>
  * Requires Docker. Runs in the {@code verify} phase (failsafe), not in {@code test}.
  */
@@ -93,5 +95,17 @@ class TimeDepositApiIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].balance").value(1001.66))   // basic, 45d, two months (as the characterization test)
                 .andExpect(jsonPath("$[1].balance").value(2500.00));  // still in the grace period
+    }
+
+    @Test
+    @Sql(statements = "TRUNCATE TABLE withdrawals, time_deposits") // replaces the class-level seed
+    void bothEndpointsWorkOnAnEmptyTable() throws Exception {
+        mockMvc.perform(post("/time-deposits/balances"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        mockMvc.perform(get("/time-deposits"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
     }
 }
