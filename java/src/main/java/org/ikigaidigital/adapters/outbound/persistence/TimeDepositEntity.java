@@ -25,14 +25,7 @@ public class TimeDepositEntity {
     private BigDecimal balance;
 
     protected TimeDepositEntity() {
-        // JPA
-    }
-
-    public TimeDepositEntity(Integer id, String planType, Integer days, BigDecimal balance) {
-        this.id = id;
-        this.planType = planType;
-        this.days = days;
-        this.balance = balance;
+        // JPA; rows are created only by the Flyway seed (no create endpoint)
     }
 
     public Integer getId() {

@@ -26,14 +26,7 @@ public class WithdrawalEntity {
     private LocalDate date;
 
     protected WithdrawalEntity() {
-        // JPA
-    }
-
-    public WithdrawalEntity(Integer id, Integer timeDepositId, BigDecimal amount, LocalDate date) {
-        this.id = id;
-        this.timeDepositId = timeDepositId;
-        this.amount = amount;
-        this.date = date;
+        // JPA; rows are created only by the Flyway seed (no create endpoint)
     }
 
     public Integer getId() {
