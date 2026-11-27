@@ -67,7 +67,7 @@ characterization suite and reviewed as a diff before commit.
 | Project structure: build, packages, ports, adapters, migrations, OpenAPI contract | Drafted by Claude to my design | Reviewed per file. Build, app run and Swagger UI verified by Claude Code. |
 | Null plan type characterization test | Edge case raised by Claude Code, pinned on my decision | Committed before any production change. |
 | Interest-policy refactoring (`domain/interest`, `TimeDepositCalculator`, `PlanType`) | Claude Code, from my brief | Characterization and equivalence tests unchanged and green. Diff and line endings reviewed before each commit. |
-| Policy and registry unit tests | Claude Code | Boundaries 45/46 and 365/366, unknown plan types, null, custom policies through the public constructor. |
+| Policy, `PlanType` and registry unit tests | Claude Code | Boundaries 45/46 and 365/366, unknown plan types, null, custom policies through the public constructor. |
 | Testcontainers end-to-end test | Drafted by Claude, made to pass by Claude Code | Expected balances follow from the seed data and the characterized values. |
 | Naming and documentation cleanup | My review of the pushed repository | Behaviour unchanged, tests green. |
 | Commit messages, READMEs, this document | Drafted with Claude, edited by me | Checked against `git log` and the code. |
