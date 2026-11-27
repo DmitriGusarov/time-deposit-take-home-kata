@@ -27,7 +27,7 @@ No other LLMs, agent frameworks, MCP servers or IDE AI assistants were used.
       code, plus a 20,000-input equivalence test against a verbatim copy of the legacy calculator.
       A refactoring that changes a single rounding result fails the build.
     - `CLAUDE.md` forbids edits to `TimeDeposit`, to the `updateBalance` signature and extra endpoints.
-    - CI (`.github/workflows/ci.yml`) runs unit and Testcontainers tests on every push.
+    - CI (`.github/workflows/ci.yml`) runs unit and Testcontainers tests on every push to `main` and on pull requests.
 
 ## 3. How the solution was built, and what was AI-assisted
 
