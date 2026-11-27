@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Random;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
@@ -114,7 +115,7 @@ class TimeDepositCalculatorCharacterizationTest {
 
         @Test
         void acceptsAnEmptyList() {
-            calculator.updateBalance(List.of());
+            assertThatCode(() -> calculator.updateBalance(List.of())).doesNotThrowAnyException();
         }
 
         @Test
@@ -169,6 +170,7 @@ class TimeDepositCalculatorCharacterizationTest {
             Random random = new Random(42); // fixed seed: deterministic, reproducible failures
             List<TimeDeposit> forNew = new ArrayList<>();
             List<TimeDeposit> forLegacy = new ArrayList<>();
+            double[] inputBalances = new double[20_000]; // both calculators overwrite the balance
 
             for (int i = 0; i < 20_000; i++) {
                 String plan = PLAN_TYPES[random.nextInt(PLAN_TYPES.length)];
@@ -178,6 +180,7 @@ class TimeDepositCalculatorCharacterizationTest {
                         ? random.nextDouble() * 1_000_000
                         : random.nextInt(1_000_000_000) / 100.0;
                 int days = random.nextInt(800);
+                inputBalances[i] = balance;
                 forNew.add(new TimeDeposit(i, plan, balance, days));
                 forLegacy.add(new TimeDeposit(i, plan, balance, days));
             }
@@ -188,7 +191,7 @@ class TimeDepositCalculatorCharacterizationTest {
             for (int i = 0; i < forNew.size(); i++) {
                 assertThat(forNew.get(i).getBalance())
                         .as("deposit %d: plan=%s balance=%s days=%d", i,
-                                forLegacy.get(i).getPlanType(), forLegacy.get(i).getBalance(), forLegacy.get(i).getDays())
+                                forLegacy.get(i).getPlanType(), inputBalances[i], forLegacy.get(i).getDays())
                         .isEqualTo(forLegacy.get(i).getBalance());
             }
         }

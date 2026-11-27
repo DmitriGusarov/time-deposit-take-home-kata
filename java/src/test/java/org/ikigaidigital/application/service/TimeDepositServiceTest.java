@@ -4,8 +4,11 @@ import org.ikigaidigital.TimeDeposit;
 import org.ikigaidigital.TimeDepositCalculator;
 import org.ikigaidigital.application.port.outbound.TimeDepositRepository;
 import org.ikigaidigital.domain.TimeDepositDetails;
+import org.ikigaidigital.domain.Withdrawal;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,23 +34,23 @@ class TimeDepositServiceTest {
 
     @Test
     void getAllTimeDepositsDelegatesToTheRepository() {
-        repository.deposits.add(new TimeDeposit(7, "student", 500.00, 100));
+        repository.details = List.of(new TimeDepositDetails(new TimeDeposit(7, "student", 500.00, 100),
+                List.of(new Withdrawal(1, new BigDecimal("50.00"), LocalDate.of(2026, 9, 15)))));
 
         List<TimeDepositDetails> result = service.getAllTimeDeposits();
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).deposit().getId()).isEqualTo(7);
-        assertThat(result.get(0).withdrawals()).isEmpty();
+        assertThat(result).containsExactlyElementsOf(repository.details);
     }
 
     /** Minimal fake of the outbound port – enough to observe what the service does. */
     private static class InMemoryTimeDepositRepository implements TimeDepositRepository {
         final List<TimeDeposit> deposits = new ArrayList<>();
+        List<TimeDepositDetails> details = List.of();
         List<TimeDeposit> saved = List.of();
 
         @Override
         public List<TimeDepositDetails> findAll() {
-            return deposits.stream().map(d -> new TimeDepositDetails(d, List.of())).toList();
+            return details;
         }
 
         @Override
