@@ -39,7 +39,7 @@ curl -s -X POST http://localhost:8080/time-deposits/balances -i
 
 ```bash
 mvn test      # unit + characterization tests (no Docker)
-mvn verify    # adds the Testcontainers end-to-end test (Docker required)
+mvn verify    # adds the Testcontainers integration tests, *IT (Docker required)
 ```
 
 `TimeDepositCalculatorCharacterizationTest` pins the original calculator's behaviour, including
