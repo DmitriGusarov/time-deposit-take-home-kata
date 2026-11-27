@@ -36,6 +36,12 @@ public class TimeDepositService implements GetTimeDepositsQuery, UpdateBalancesU
     /**
      * Loads every deposit, applies one accrual period through the unchanged
      * {@code updateBalance(List)} API, and writes the balances back in one transaction.
+     * <p>
+     * Assumption: {@code days} is not advanced here, as the legacy calculator never changed it;
+     * only the balance is written back.
+     * <p>
+     * Known limitation (out of scope): two concurrent calls read the same balances and one month
+     * of interest is lost. A {@code @Version} column would turn that into an optimistic-lock failure.
      */
     @Override
     @Transactional

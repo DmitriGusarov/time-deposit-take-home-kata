@@ -91,6 +91,8 @@ Each assumption is also noted where the decision is made (code comment, migratio
 | Plan type matching | Exact and case-sensitive, as the legacy `equals` comparisons were: `"BASIC"` earns nothing. A `null` plan type throws `NullPointerException` once `days > 30`. Both are kept from the legacy code. |
 | Unknown plan types | Earn no interest and do not fail (legacy behaviour). |
 | Validation / errors | Out of scope per the kata. |
+| `days` | Never changed by the application. The POST applies one month of interest but leaves `days` as it is (the legacy calculator never touched it either), so calling it monthly never moves a student deposit past one year or a basic deposit out of its grace period. Advancing `days` would be a separate rule, not part of the refactoring. |
+| Concurrent POST calls | Not handled (known limitation, out of scope). Two overlapping calls both read the same balances and both write the same result, so one month of interest is lost. A `@Version` column on `time_deposits` (optimistic locking) would make the second call fail instead of silently losing the update. |
 
 ## AI-assisted development
 
