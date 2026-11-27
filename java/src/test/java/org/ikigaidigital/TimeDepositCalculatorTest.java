@@ -3,6 +3,8 @@ package org.ikigaidigital;
 import org.ikigaidigital.domain.interest.InterestPolicyRegistry;
 import org.ikigaidigital.domain.interest.PlanType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Map;
@@ -27,9 +29,10 @@ class TimeDepositCalculatorTest {
         assertThat(deposit.getBalance()).isEqualTo(1042.00);
     }
 
-    @Test
-    void keepsTheGracePeriodWhateverPolicyIsRegistered() {
-        TimeDeposit deposit = new TimeDeposit(1, "basic", 1000.00, 30);
+    @ParameterizedTest(name = "days {0}")
+    @ValueSource(ints = {29, 30})
+    void keepsTheGracePeriodWhateverPolicyIsRegistered(int days) {
+        TimeDeposit deposit = new TimeDeposit(1, "basic", 1000.00, days);
 
         calculator.updateBalance(List.of(deposit));
 

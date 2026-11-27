@@ -48,6 +48,7 @@ class TimeDepositCalculatorCharacterizationTest {
                 "student,   1200.00,    364,  1203.00",
                 "student,   1200.00,    365,  1203.00",
                 "student,   1200.00,    366,  1200.00",
+                "student,   1200.00,    367,  1200.00",
                 // --- premium: 5% p.a. / 12, starts after 45 days (days > 45), never stops ---
                 "premium,   1200.00,    44,   1200.00",
                 "premium,   1200.00,    45,   1200.00",
