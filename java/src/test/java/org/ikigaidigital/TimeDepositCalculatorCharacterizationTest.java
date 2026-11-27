@@ -34,6 +34,7 @@ class TimeDepositCalculatorCharacterizationTest {
         @CsvSource({
                 // plan,    balance,    days, expected
                 // --- 30-day rule applies to every plan (strictly greater than 30) ---
+                "basic,     1000.00,    29,   1000.00",
                 "basic,     1000.00,    30,   1000.00",
                 "basic,     1000.00,    31,   1000.83",
                 "student,   1200.00,    30,   1200.00",
@@ -44,9 +45,11 @@ class TimeDepositCalculatorCharacterizationTest {
                 "basic,     0.00,       100,  0.00",
                 // --- student: 3% p.a. / 12, stops at one year (days < 366) ---
                 "student,   1200.00,    31,   1203.00",
+                "student,   1200.00,    364,  1203.00",
                 "student,   1200.00,    365,  1203.00",
                 "student,   1200.00,    366,  1200.00",
                 // --- premium: 5% p.a. / 12, starts after 45 days (days > 45), never stops ---
+                "premium,   1200.00,    44,   1200.00",
                 "premium,   1200.00,    45,   1200.00",
                 "premium,   1200.00,    46,   1205.00",
                 "premium,   7500.50,    400,  7531.75",
