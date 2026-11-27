@@ -3,7 +3,6 @@ package org.ikigaidigital.domain.interest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Map;
 
@@ -23,10 +22,10 @@ class InterestPolicyRegistryTest {
         assertThat(defaults.policyFor(planType)).isExactlyInstanceOf(expected);
     }
 
-    @ParameterizedTest(name = "\"{0}\" -> NoInterestPolicy")
-    @ValueSource(strings = {"gold", "BASIC", ""})
-    void unknownPlanTypesFallBackToNoInterest(String planType) {
-        assertThat(defaults.policyFor(planType)).isInstanceOf(NoInterestPolicy.class);
+    @Test
+    void unknownPlanTypeFallsBackToNoInterest() {
+        // Which strings count as plan types is PlanTypeTest's job; one unknown value is enough here.
+        assertThat(defaults.policyFor("gold")).isInstanceOf(NoInterestPolicy.class);
     }
 
     @Test
