@@ -12,12 +12,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
-import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,7 +26,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * regardless of order or reruns, while the container and the Spring context are still shared.
  * A method-level {@code @Sql} replaces both class-level scripts; the empty-table test uses that to
  * skip the fixture. Expected balances are the fixture plus one (or two) characterized accrual
- * periods; responses are ordered by id (repository port contract).
+ * periods; responses are ordered by id (repository port contract). JSON format details (content
+ * type, 2-decimal balances, empty 204 body) are pinned by {@code TimeDepositControllerTest}.
  * <p>
  * Requires Docker. Runs in the {@code verify} phase (failsafe), not in {@code test}.
  */
@@ -51,15 +49,12 @@ class TimeDepositApiIT {
     void getReturnsAllDepositsWithWithdrawals() throws Exception {
         mockMvc.perform(get("/time-deposits"))
                 .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                 .andExpect(jsonPath("$", hasSize(7)))
                 .andExpect(jsonPath("$[*].id", contains(1, 2, 3, 4, 5, 6, 7)))
                 .andExpect(jsonPath("$[*].planType",
                         contains("basic", "basic", "student", "student", "premium", "premium", "premium")))
                 .andExpect(jsonPath("$[*].days", contains(45, 30, 31, 366, 45, 46, 400)))
                 .andExpect(jsonPath("$[0].balance").value(1000.00))
-                // jsonPath compares numbers as doubles; the raw body pins the contract's 2-decimal format
-                .andExpect(content().string(containsString("\"balance\":2500.00")))
                 .andExpect(jsonPath("$[0].withdrawals", hasSize(2)))
                 .andExpect(jsonPath("$[0].withdrawals[0].id").value(1))
                 .andExpect(jsonPath("$[0].withdrawals[0].amount").value(100.00))
@@ -102,8 +97,7 @@ class TimeDepositApiIT {
     @Sql(statements = "TRUNCATE TABLE withdrawals, time_deposits") // replaces the class-level fixture
     void bothEndpointsWorkOnAnEmptyTable() throws Exception {
         mockMvc.perform(post("/time-deposits/balances"))
-                .andExpect(status().isNoContent())
-                .andExpect(content().string(""));
+                .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/time-deposits"))
                 .andExpect(status().isOk())

@@ -48,6 +48,13 @@ a 20,000-input equivalence check against a verbatim copy of the legacy code
 Each interest policy, `PlanType` and the registry also have their own unit tests in
 `src/test/java/org/ikigaidigital/domain/interest/`.
 
+The adapters are tested on their own as well: `TimeDepositControllerTest` (`@WebMvcTest` with
+stubbed ports) pins the JSON shape, the 2-decimal amounts and the `204`, and
+`TimeDepositPersistenceAdapterIT` (`@DataJpaTest` on Testcontainers PostgreSQL) checks grouping and
+ordering of withdrawals and that balances are saved. `TimeDepositApiIT` then checks both endpoints
+end to end. Each integration test loads its own fixture from `src/test/resources/fixtures/`, so
+editing the demo seed (`V2`) does not break them.
+
 ## Design
 
 ```
