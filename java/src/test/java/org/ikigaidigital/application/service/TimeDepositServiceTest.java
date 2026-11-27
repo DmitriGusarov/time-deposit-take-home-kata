@@ -27,9 +27,7 @@ class TimeDepositServiceTest {
 
         service.updateAllBalances();
 
-        assertThat(repository.saved).hasSize(2);
-        assertThat(repository.saved.get(0).getBalance()).isEqualTo(1000.83);
-        assertThat(repository.saved.get(1).getBalance()).isEqualTo(1200.00);
+        assertThat(repository.savedBalances).containsExactly(1000.83, 1200.00);
     }
 
     @Test
@@ -46,7 +44,7 @@ class TimeDepositServiceTest {
     private static class InMemoryTimeDepositRepository implements TimeDepositRepository {
         final List<TimeDeposit> deposits = new ArrayList<>();
         List<TimeDepositDetails> details = List.of();
-        List<TimeDeposit> saved = List.of();
+        List<Double> savedBalances = List.of();
 
         @Override
         public List<TimeDepositDetails> findAll() {
@@ -60,7 +58,9 @@ class TimeDepositServiceTest {
 
         @Override
         public void saveBalances(List<TimeDeposit> toSave) {
-            saved = List.copyOf(toSave);
+            // Copy the values, not the objects: the deposits are mutable, so keeping references
+            // would let a calculation that runs after the save still show up here.
+            savedBalances = toSave.stream().map(TimeDeposit::getBalance).toList();
         }
     }
 }
