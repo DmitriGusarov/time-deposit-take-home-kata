@@ -23,12 +23,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * End-to-end test through both REST endpoints against a real PostgreSQL started by Testcontainers.
- * Flyway creates the schema once; before every test the tables are truncated and the V2 seed rows
- * are replayed, so each test starts from the seed regardless of order or reruns, while the
- * container and the Spring context are still shared. A method-level {@code @Sql} replaces both
- * class-level scripts; the empty-table test uses that to skip the seed. Expected balances are the
- * seed plus one (or two) characterized accrual periods; responses are ordered by id (repository
- * port contract).
+ * Flyway creates the schema once (and also inserts the demo seed, which is truncated away);
+ * before every test the tables are truncated and the test's own fixture
+ * ({@code fixtures/time-deposit-api-it.sql}) is loaded, so each test starts from the same data
+ * regardless of order or reruns, while the container and the Spring context are still shared.
+ * A method-level {@code @Sql} replaces both class-level scripts; the empty-table test uses that to
+ * skip the fixture. Expected balances are the fixture plus one (or two) characterized accrual
+ * periods; responses are ordered by id (repository port contract).
  * <p>
  * Requires Docker. Runs in the {@code verify} phase (failsafe), not in {@code test}.
  */
@@ -36,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Sql(statements = "TRUNCATE TABLE withdrawals, time_deposits")
-@Sql("classpath:db/migration/V2__seed_time_deposits.sql")
+@Sql("classpath:fixtures/time-deposit-api-it.sql")
 class TimeDepositApiIT {
 
     @Container
@@ -47,7 +48,7 @@ class TimeDepositApiIT {
     MockMvc mockMvc;
 
     @Test
-    void getReturnsAllSeededDepositsWithWithdrawals() throws Exception {
+    void getReturnsAllDepositsWithWithdrawals() throws Exception {
         mockMvc.perform(get("/time-deposits"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
@@ -98,7 +99,7 @@ class TimeDepositApiIT {
     }
 
     @Test
-    @Sql(statements = "TRUNCATE TABLE withdrawals, time_deposits") // replaces the class-level seed
+    @Sql(statements = "TRUNCATE TABLE withdrawals, time_deposits") // replaces the class-level fixture
     void bothEndpointsWorkOnAnEmptyTable() throws Exception {
         mockMvc.perform(post("/time-deposits/balances"))
                 .andExpect(status().isNoContent())
